@@ -27,4 +27,15 @@
     <ProjectReference Include="..\Infrastructure\Portfolio.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- Server-owned configuration: the production appsettings.json on the host holds the
+       real SQL connection string and JWT key. Never ship the repo copies over it. -->
+  <ItemGroup>
+    <Content Update="appsettings.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+    <Content Update="appsettings.Development.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

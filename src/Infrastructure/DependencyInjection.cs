@@ -19,9 +19,21 @@ public static class DependencyInjection
         }
         else
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
-                                   ?? "Server=(localdb)\\MSSQLLocalDB;AttachDbFilename=D:\\My portofilio\\dev-interactive-studio\\Backend\\data\\PortfolioDevDb.mdf;Database=PortfolioDevDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
-            services.AddDbContext<AppDbContext>(opt => opt.UseSqlServer(connectionString));
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                // No database configured (e.g. fresh deploy): run on the in-memory
+                // database with seeded demo data instead of crashing at startup.
+                // Configure ConnectionStrings:DefaultConnection for persistent data.
+                Console.Error.WriteLine(
+                    "[Portfolio] ConnectionStrings:DefaultConnection is not configured — " +
+                    "falling back to the in-memory database. Set the connection string for persistent data.");
+                services.AddDbContext<AppDbContext>(opt => opt.UseInMemoryDatabase("portfolio"));
+            }
+            else
+            {
+                services.AddDbContext<AppDbContext>(opt => opt.UseSqlServer(connectionString));
+            }
         }
         services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();

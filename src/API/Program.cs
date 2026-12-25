@@ -16,14 +16,24 @@ using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Persistence;
 using Serilog;
 
+// Resolve the content root robustly across hosts:
+// - `dotnet run` local: CWD is the project folder (has appsettings.json)
+// - IIS / ANCM in-process: CWD is System32\inetsrv (never has it) — the app files,
+//   including the server-side appsettings.json, live in AppContext.BaseDirectory.
+// Forcing CWD unconditionally made production look for config in System32 and
+// crash at startup (HTTP 500.30).
+var contentRoot = Directory.GetCurrentDirectory();
+if (!File.Exists(Path.Combine(contentRoot, "appsettings.json"))
+    && File.Exists(Path.Combine(AppContext.BaseDirectory, "appsettings.json")))
+{
+    contentRoot = AppContext.BaseDirectory;
+}
+
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-    // This forces the app to look in the folder where the project is, not the bin folder
-    ContentRootPath = Directory.GetCurrentDirectory()
+    ContentRootPath = contentRoot
 });
-
-// The rest of your code...
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)

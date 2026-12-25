@@ -111,6 +111,27 @@ Prerequisites: a compatible .NET SDK and a reachable SQL Server instance.
 
 5. Open the Swagger URL printed by the application.
 
+### Production deployment (RunASP / MonsterASP)
+
+A password-less Web Deploy profile lives at `src/API/Properties/PublishProfiles/runasp.pubxml`.
+The panel-issued `*.publishSettings` file (which contains the password) is gitignored —
+never commit it. Deploy with the password passed only on the command line:
+
+```bash
+dotnet publish src/API/Portfolio.API.csproj -c Release \
+  -p:PublishProfile=runasp -p:Password="<panel-password>"
+```
+
+Notes:
+
+- `appsettings*.json` are excluded from the publish package (`CopyToPublishDirectory=Never`
+  in `Portfolio.API.csproj`) so the server-side configuration — which holds the real SQL
+  connection string and JWT key — is never overwritten.
+- EF migrations apply automatically on startup (`DbSeeder` calls `MigrateAsync` for
+  relational databases), including the Certificates table.
+- Set a real `Jwt__Key` environment variable / panel app setting in production; the
+  startup fallback key is for development only.
+
 ## Configuration and security
 
 - Do not commit real passwords, signing keys, API keys, or production connection strings.

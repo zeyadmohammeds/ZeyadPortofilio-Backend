@@ -5,3 +5,7 @@ obj/
 *.suo
 *.db
 wwwroot/uploads/
+
+# Hosting panel credentials — never commit (contains the Web Deploy password)
+*.publishSettings
+publishSettings.json
