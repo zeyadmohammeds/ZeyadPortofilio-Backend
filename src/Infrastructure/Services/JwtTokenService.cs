@@ -12,9 +12,13 @@ public sealed class JwtTokenService(IConfiguration configuration) : IJwtTokenSer
 {
     public string CreateAccessToken(Guid userId, string email, string role)
     {
-        var key = configuration["Jwt:Key"] ?? "super-secret-dev-key-change-in-production";
-        var issuer = configuration["Jwt:Issuer"] ?? "PortfolioApi";
-        var audience = configuration["Jwt:Audience"] ?? "PortfolioFrontend";
+        // Empty string in appsettings must fall back like Program.cs validation does,
+        // otherwise signing throws (IDX10703) and login returns 500.
+        var key = string.IsNullOrWhiteSpace(configuration["Jwt:Key"])
+            ? "dev-jwt-key-change-me-in-production-0123456789"
+            : configuration["Jwt:Key"];
+        var issuer = string.IsNullOrWhiteSpace(configuration["Jwt:Issuer"]) ? "PortfolioApi" : configuration["Jwt:Issuer"];
+        var audience = string.IsNullOrWhiteSpace(configuration["Jwt:Audience"]) ? "PortfolioFrontend" : configuration["Jwt:Audience"];
 
         var claims = new List<Claim>
         {
