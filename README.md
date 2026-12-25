@@ -31,13 +31,51 @@ The following routes are documented by this project; confirm route availability 
 | Projects | GET | `/api/v1/projects` |
 | Project details | GET | `/api/v1/projects/{id}` |
 | Education | GET | `/api/v1/education` |
+| Certificates | GET | `/api/v1/certificates` |
+| Certificate details | GET | `/api/v1/certificates/{id}` |
 | Contact | POST | `/api/v1/contact` |
 | Login | POST | `/api/v1/auth/login` |
 | Refresh token | POST | `/api/v1/auth/refresh` |
 | Current user | GET | `/api/v1/auth/me` |
 | Admin statistics | GET | `/api/v1/admin/stats` |
+| Admin projects CRUD | GET/POST/PUT/DELETE | `/api/v1/admin/projects` |
+| Admin education CRUD | GET/POST/PUT/DELETE | `/api/v1/admin/education` |
+| Admin certificates CRUD | GET/POST/PUT/DELETE | `/api/v1/admin/certificates` |
+| Admin contact management | GET/PATCH/DELETE | `/api/v1/admin/contact` |
+| Admin upload | POST | `/api/v1/admin/upload` |
 
-Admin routes require the appropriate authenticated role or policy.
+### MCP Server (Model Context Protocol)
+
+The backend exposes an **MCP server** at `/sse` (HTTP transport) so AI assistants like ChatGPT can query and manage your portfolio data.
+
+**Available MCP tools:**
+- `GetProfile` — Portfolio profile (name, title, bio, skills, availability)
+- `ListSkills` — Skills grouped by category (backend, frontend, devops, tools, databases)
+- `ListProjects` / `GetProject` / `CreateProject` / `UpdateProject` / `DeleteProject`
+- `ListCertificates` / `GetCertificate` / `CreateCertificate` / `UpdateCertificate` / `DeleteCertificate`
+- `ListEducation`
+- `SubmitContact`
+- `GetStats` — Admin dashboard statistics
+
+**Connect ChatGPT:** Add this to your MCP client config:
+```json
+{
+  "mcpServers": {
+    "zeyad-portfolio": {
+      "url": "http://localhost:5098/sse"
+    }
+  }
+}
+```
+
+### Certificates (New)
+
+Full CRUD for professional certifications with:
+- Name, issuer, credential ID, issue/expiry dates
+- Verification URL, badge image URL, description, skill tag
+- Verified status badge
+- Seeded with 4 starter certificates (AWS, Azure, Meta React, ASP.NET Core)
+
 
 ## Technology
 

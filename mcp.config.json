@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zeyad-portfolio": {
+      "url": "http://localhost:5098/sse",
+      "description": "Zeyad Mohammed's Portfolio MCP Server — profile, projects, certifications, education, contact, and admin tools"
+    }
+  }
+}

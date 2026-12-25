@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.IdentityModel.Tokens;
+using ModelContextProtocol.Server;
+using ModelContextProtocol.AspNetCore;
+using Portfolio.API.Mcp;
 using Portfolio.API.Middleware;
 using Portfolio.API.Services;
 using Portfolio.Application;
@@ -39,6 +42,12 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<PortfolioMcpServer>();
+
+builder.Services.AddScoped<PortfolioMcpServer>();
+
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
@@ -51,9 +60,16 @@ builder.Services.AddVersionedApiExplorer(options =>
     options.SubstituteApiVersionInUrl = true;
 });
 
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "super-secret-dev-key-change-in-production";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "PortfolioApi";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "PortfolioFrontend";
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    // appsettings ships an empty key on purpose (no secrets in git).
+    // Dev fallback only — set the Jwt__Key environment variable in production.
+    jwtKey = "dev-jwt-key-change-me-in-production-0123456789";
+    Log.Warning("Jwt:Key is not configured; using the development fallback key. Set Jwt__Key in production.");
+}
+var jwtIssuer = string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Issuer"]) ? "PortfolioApi" : builder.Configuration["Jwt:Issuer"];
+var jwtAudience = string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Audience"]) ? "PortfolioFrontend" : builder.Configuration["Jwt:Audience"];
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -129,6 +145,7 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 app.MapControllers();
+app.MapMcp();
 
 await DbSeeder.SeedAsync(app.Services);
 

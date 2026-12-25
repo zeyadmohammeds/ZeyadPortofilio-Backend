@@ -8,6 +8,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<Education> Education => Set<Education>();
+    public DbSet<Certificate> Certificates => Set<Certificate>();
     public DbSet<ContactSubmission> ContactSubmissions => Set<ContactSubmission>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -28,6 +29,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Education>(e =>
         {
             e.Property(x => x.School).HasMaxLength(250);
+            e.HasQueryFilter(x => !x.IsDeleted);
+        });
+
+        modelBuilder.Entity<Certificate>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(200);
+            e.Property(x => x.Issuer).HasMaxLength(200);
+            e.Property(x => x.CredentialId).HasMaxLength(200);
+            e.Property(x => x.Skill).HasMaxLength(100);
+            e.HasIndex(x => x.Name);
             e.HasQueryFilter(x => !x.IsDeleted);
         });
 
