@@ -14,6 +14,7 @@ using Portfolio.Application.Common;
 using Portfolio.Application.Interfaces;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Serilog;
 
 // Resolve the content root robustly across hosts:
@@ -45,6 +46,13 @@ builder.Host.UseSerilog();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Persist DataProtection keys inside the app folder: shared-hosting app-pool
+// identities often have no writable user profile, which otherwise crashes
+// startup under IIS (HTTP 500.30).
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(contentRoot, "DataProtection-Keys")))
+    .SetApplicationName("ZeyadPortfolio");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
@@ -155,7 +163,9 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 app.MapControllers();
-app.MapMcp();
+// Explicit pattern: parameterless MapMcp() only mapped the legacy SSE endpoints
+// (/sse, /message) — Streamable HTTP clients (ChatGPT, Gemini) POST to /mcp.
+app.MapMcp("/mcp");
 
 await DbSeeder.SeedAsync(app.Services);
 
